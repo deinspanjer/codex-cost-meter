@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.11.0]
+
+- Price GPT-6.3 Astra offline from December 11, including Fast and long context; it has no Ultrafast tier.
+- Price GPT-5.6 Sol at its launch rates again from December 1, after its promotion ended on November 30. Earlier usage keeps the promotional rates.
+
 ## [1.10.0]
 
 - Combine several Codex homes in one report with `report --codex-homes HOME[,HOME...]`. Each rollout ID counts once across homes, task trees and fork replay resolve across homes, and same-named Desktop Projects merge. `update` and `schedule` stay single-home.
