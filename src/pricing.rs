@@ -693,6 +693,12 @@ mod tests {
                 0.680,
                 1.285004,
             ),
+            (
+                "gpt-6.3-astra",
+                datetime!(2026-12-11 0:00 UTC),
+                2.720,
+                5.140016,
+            ),
         ] {
             for (input, standard) in [(272_000, short), (272_001, long)] {
                 let usage = Usage {
@@ -701,7 +707,7 @@ mod tests {
                     cache_write_input: 10_000,
                     output: 15_000,
                 };
-                if model == "gpt-6.1-terra" {
+                if matches!(model, "gpt-6.1-terra" | "gpt-6.3-astra") {
                     assert_eq!(
                         catalog
                             .cost(model, None, &ServiceTier::Ultrafast, usage)
@@ -882,6 +888,36 @@ mod tests {
     }
 
     #[test]
+    fn sol_launch_rates_return_december_1_across_context_and_tiers() {
+        let catalog = Catalog::embedded().unwrap();
+        let effective = datetime!(2026-12-01 0:00 UTC);
+        // Independent totals include 10K cache reads, 10K cache writes, 15K output.
+        for (input, tier, promotion, launch) in [
+            (272_000, ServiceTier::Standard, 1.362, 1.7775),
+            (272_001, ServiceTier::Standard, 2.574008, 3.33001),
+            (272_000, ServiceTier::Fast, 2.724, 3.555),
+            (272_001, ServiceTier::Fast, 5.148016, 6.66002),
+        ] {
+            let usage = Usage {
+                input,
+                cached_input: 10_000,
+                cache_write_input: 10_000,
+                output: 15_000,
+            };
+            for model in ["gpt-5.6-sol", "gpt-5.6"] {
+                for (at, expected) in [
+                    (Some(effective - time::Duration::seconds(1)), promotion),
+                    (Some(effective), launch),
+                    (None, launch),
+                ] {
+                    let cost = catalog.cost(model, at, &tier, usage).complete.unwrap();
+                    assert!((cost - expected).abs() < 1e-12, "{model} {tier:?} {input}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn selects_the_rate_effective_at_the_event_time() {
         let catalog = Catalog::embedded().unwrap();
         let before = datetime!(2026-07-29 12:00 UTC);
@@ -999,7 +1035,7 @@ mod tests {
             catalog
                 .cost("gpt-5.6", None, &ServiceTier::Standard, usage)
                 .complete,
-            Some(20.0)
+            Some(30.0)
         );
     }
 
@@ -1185,7 +1221,12 @@ mod tests {
         };
 
         let cost = catalog
-            .cost("gpt-5.6-sol", None, &ServiceTier::Standard, usage)
+            .cost(
+                "gpt-5.6-sol",
+                Some(datetime!(2026-08-22 0:00 UTC)),
+                &ServiceTier::Standard,
+                usage,
+            )
             .complete
             .unwrap();
         assert!((cost - 0.000182).abs() < 1e-15);
