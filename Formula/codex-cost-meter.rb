@@ -1,8 +1,8 @@
 class CodexCostMeter < Formula
   desc "Measure Codex task token usage and estimated API-list-price cost"
   homepage "https://github.com/deinspanjer/codex-cost-meter"
-  url "https://github.com/deinspanjer/codex-cost-meter/archive/refs/tags/v1.10.0.tar.gz"
-  sha256 "92e8b2d579b3e7b32cd65c7bc945ac84964a5f5c31b49f40ebfd3476274271df"
+  url "https://github.com/deinspanjer/codex-cost-meter/archive/refs/tags/v1.11.0.tar.gz"
+  sha256 "33b04df3d9811f229750883bb4f4e460604c1e86614782bd37ae1586ce729a73"
   license "MIT"
 
   depends_on "rust" => :build
